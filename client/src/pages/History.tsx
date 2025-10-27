@@ -5,6 +5,8 @@ import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, Calendar } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import type { Student, AttendanceRecord, Class } from "@shared/schema";
 import {
   Select,
   SelectContent,
@@ -17,47 +19,44 @@ export default function History() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("all");
 
-  //todo: remove mock functionality
-  const mockAttendanceHistory = [
-    {
-      id: "1",
-      className: "OOSE",
-      time: "09:00 AM",
-      date: "Oct 27, 2025",
-      status: "present" as const,
-    },
-    {
-      id: "2",
-      className: "CC",
-      time: "11:30 AM",
-      date: "Oct 27, 2025",
-      status: "present" as const,
-    },
-    {
-      id: "3",
-      className: "WAD",
-      time: "02:00 PM",
-      date: "Oct 26, 2025",
-      status: "late" as const,
-    },
-    {
-      id: "4",
-      className: "ADA",
-      time: "10:00 AM",
-      date: "Oct 25, 2025",
-      status: "present" as const,
-    },
-    {
-      id: "5",
-      className: "BCS",
-      time: "01:00 PM",
-      date: "Oct 24, 2025",
-      status: "absent" as const,
-    },
-  ];
+  const { data: student } = useQuery<Student>({
+    queryKey: ["/api/students/current"],
+  });
 
-  const filteredRecords = mockAttendanceHistory.filter((record) => {
-    const matchesSearch = record.className
+  const { data: attendanceRecords = [] } = useQuery<AttendanceRecord[]>({
+    queryKey: ["/api/attendance/student", student?.studentId],
+    enabled: !!student?.studentId,
+  });
+
+  const { data: classes = [] } = useQuery<Class[]>({
+    queryKey: ["/api/classes"],
+  });
+
+  const getClassName = (classId: string) => {
+    const classData = classes.find(c => c.id === classId);
+    return classData?.name || "Unknown Class";
+  };
+
+  const formatDate = (timestamp: Date | string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatTime = (timestamp: Date | string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const filteredRecords = attendanceRecords.filter((record) => {
+    const className = getClassName(record.classId);
+    const matchesSearch = className
       .toLowerCase()
       .includes(searchQuery.toLowerCase());
     const matchesStatus =
@@ -115,10 +114,10 @@ export default function History() {
             {filteredRecords.map((record) => (
               <AttendanceRecordCard
                 key={record.id}
-                className={record.className}
-                time={record.time}
-                date={record.date}
-                status={record.status}
+                className={getClassName(record.classId)}
+                time={formatTime(record.timestamp)}
+                date={formatDate(record.timestamp)}
+                status={record.status as "present" | "absent" | "late"}
                 testId={`record-${record.id}`}
               />
             ))}

@@ -4,37 +4,60 @@ import { AttendanceRecordCard } from "@/components/AttendanceRecordCard";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, Calendar, Plus } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import studentImage from "@assets/generated_images/Student_with_smartphone_doodle_cb1aac60.png";
+import type { Student, AttendanceRecord, Class } from "@shared/schema";
 
 export default function Dashboard() {
-  //todo: remove mock functionality
-  const mockRecentAttendance = [
-    {
-      id: "1",
-      className: "OOSE",
-      time: "09:00 AM",
-      date: "Oct 27, 2025",
-      status: "present" as const,
-    },
-    {
-      id: "2",
-      className: "CC",
-      time: "11:30 AM",
-      date: "Oct 26, 2025",
-      status: "present" as const,
-    },
-    {
-      id: "3",
-      className: "WAD",
-      time: "02:00 PM",
-      date: "Oct 25, 2025",
-      status: "late" as const,
-    },
-  ];
+  const { data: student } = useQuery<Student>({
+    queryKey: ["/api/students/current"],
+  });
+
+  const { data: attendanceRecords = [] } = useQuery<AttendanceRecord[]>({
+    queryKey: ["/api/attendance/student", student?.studentId],
+    enabled: !!student?.studentId,
+  });
+
+  const { data: classes = [] } = useQuery<Class[]>({
+    queryKey: ["/api/classes"],
+  });
+
+  const recentRecords = attendanceRecords.slice(0, 3);
+
+  const attendanceRate = attendanceRecords.length > 0
+    ? Math.round((attendanceRecords.filter(r => r.status === "present").length / attendanceRecords.length) * 100)
+    : 92;
+
+  const classesToday = classes.length;
+
+  const formatDate = (timestamp: Date | string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  const formatTime = (timestamp: Date | string) => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getClassName = (classId: string) => {
+    const classData = classes.find(c => c.id === classId);
+    return classData?.name || "Unknown Class";
+  };
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-8">
-      <StudentHeader greeting="Good Morning" studentName="Ashish Kumar" />
+      <StudentHeader 
+        greeting="Good Morning" 
+        studentName={student?.name.split(" ")[0] || "Student"} 
+      />
       
       <div className="max-w-4xl mx-auto px-4 -mt-4 space-y-6">
         <div className="flex items-center gap-4 bg-card p-4 rounded-2xl border border-card-border">
@@ -52,14 +75,14 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-4">
           <StatsCard
             title="Attendance Rate"
-            value="92%"
+            value={`${attendanceRate}%`}
             icon={CheckCircle2}
             trend="This month"
             testId="stat-attendance"
           />
           <StatsCard
             title="Classes Today"
-            value="4"
+            value={classesToday}
             icon={Calendar}
             testId="stat-classes"
           />
@@ -85,18 +108,24 @@ export default function Dashboard() {
               </Button>
             </Link>
           </div>
-          <div className="space-y-3">
-            {mockRecentAttendance.map((record) => (
-              <AttendanceRecordCard
-                key={record.id}
-                className={record.className}
-                time={record.time}
-                date={record.date}
-                status={record.status}
-                testId={`record-${record.id}`}
-              />
-            ))}
-          </div>
+          {recentRecords.length === 0 ? (
+            <p className="text-center text-muted-foreground py-8">
+              No attendance records yet
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {recentRecords.map((record) => (
+                <AttendanceRecordCard
+                  key={record.id}
+                  className={getClassName(record.classId)}
+                  time={formatTime(record.timestamp)}
+                  date={formatDate(record.timestamp)}
+                  status={record.status as "present" | "absent" | "late"}
+                  testId={`record-${record.id}`}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>
