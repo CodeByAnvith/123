@@ -11,21 +11,21 @@ export default function Dashboard() {
   const mockRecentAttendance = [
     {
       id: "1",
-      className: "Computer Science 101",
+      className: "OOSE",
       time: "09:00 AM",
       date: "Oct 27, 2025",
       status: "present" as const,
     },
     {
       id: "2",
-      className: "Mathematics 201",
+      className: "CC",
       time: "11:30 AM",
       date: "Oct 26, 2025",
       status: "present" as const,
     },
     {
       id: "3",
-      className: "Physics Lab",
+      className: "WAD",
       time: "02:00 PM",
       date: "Oct 25, 2025",
       status: "late" as const,

@@ -50,7 +50,7 @@ export default function MarkAttendance() {
             </div>
             <div>
               <p className="font-semibold" data-testid="text-current-class">
-                Computer Science 101
+                OOSE
               </p>
               <p className="text-sm text-muted-foreground">Room 204 • 9:00 AM</p>
             </div>
@@ -122,7 +122,7 @@ export default function MarkAttendance() {
       <AttendanceSuccessModal
         open={showSuccess}
         onOpenChange={setShowSuccess}
-        className="Computer Science 101"
+        className="OOSE"
       />
     </div>
   );

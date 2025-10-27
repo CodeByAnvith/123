@@ -16,8 +16,8 @@ export default function AdminDashboard() {
   const mockClasses = [
     {
       id: "1",
-      name: "Computer Science 101",
-      code: "CS101",
+      name: "OOSE",
+      code: "CS401",
       department: "Computer Science",
       schedule: "Mon, Wed 9:00 AM",
       studentCount: 45,
@@ -25,21 +25,39 @@ export default function AdminDashboard() {
     },
     {
       id: "2",
-      name: "Advanced Mathematics",
-      code: "MATH201",
-      department: "Mathematics",
-      schedule: "Tue, Thu 2:00 PM",
-      studentCount: 38,
+      name: "CC",
+      code: "CS402",
+      department: "Computer Science",
+      schedule: "Tue, Thu 11:30 AM",
+      studentCount: 42,
       location: "Room 305",
     },
     {
       id: "3",
-      name: "Physics Laboratory",
-      code: "PHY301",
-      department: "Physics",
-      schedule: "Fri 10:00 AM",
-      studentCount: 30,
+      name: "WAD",
+      code: "CS403",
+      department: "Computer Science",
+      schedule: "Mon, Wed 2:00 PM",
+      studentCount: 38,
       location: "Lab Building",
+    },
+    {
+      id: "4",
+      name: "ADA",
+      code: "CS404",
+      department: "Computer Science",
+      schedule: "Tue, Thu 10:00 AM",
+      studentCount: 50,
+      location: "Room 101",
+    },
+    {
+      id: "5",
+      name: "BCS",
+      code: "CS405",
+      department: "Computer Science",
+      schedule: "Fri 1:00 PM",
+      studentCount: 40,
+      location: "Room 202",
     },
   ];
 
@@ -120,7 +138,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-sm font-medium">High Absence Rate</p>
                 <p className="text-xs text-muted-foreground">
-                  Physics Lab has 8 absent students today
+                  WAD has 8 absent students today
                 </p>
               </div>
             </div>
@@ -131,7 +149,7 @@ export default function AdminDashboard() {
               <div>
                 <p className="text-sm font-medium">Perfect Attendance</p>
                 <p className="text-xs text-muted-foreground">
-                  CS101 has 100% attendance rate this week
+                  OOSE has 100% attendance rate this week
                 </p>
               </div>
             </div>
