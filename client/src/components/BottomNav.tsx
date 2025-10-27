@@ -9,7 +9,7 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { icon: Home, label: "Home", path: "/", testId: "nav-home" },
+  { icon: Home, label: "Home", path: "/dashboard", testId: "nav-home" },
   { icon: ClipboardCheck, label: "Mark", path: "/mark-attendance", testId: "nav-mark" },
   { icon: Calendar, label: "History", path: "/history", testId: "nav-history" },
   { icon: User, label: "Profile", path: "/profile", testId: "nav-profile" },
